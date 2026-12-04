@@ -44,7 +44,19 @@ def find_env(explicit=None):
         # the Cowork device VM, where the same folder is mounted elsewhere
         os.path.join(home, "mnt", ENV_TAIL),
         os.path.join(home, ENV_TAIL),
+        # the Cowork device VM when the AGENDA folder is the connected one
+        # rather than "SSI Index" - both spellings occur.
+        os.path.join(home, "mnt", "0.22. IP agenda", ENV_TAIL),
     ]
+    # THE WINDOWS SERVER VM, ADDED 15 November 2026. The list above knew the
+    # Mac and the Cowork VM and not a third machine, so on the server
+    # find_env() returned None while the file sat in plain sight with all four
+    # keys assigned - measured there on 15 November. That is precisely the
+    # defect this module's own docstring describes in
+    # scripts/fetch_era5_I1_I2.py, and precisely why scripts/_ssi_gis_dir.py
+    # exists. The same shape, a third time, in the module that documents it.
+    candidates += sorted(_glob.glob(os.path.join(
+        "/mnt/c/Users", "*", "*", "*IP agenda", ENV_TAIL)))
     candidates += sorted(_glob.glob(os.path.join(
         home, "Library", "CloudStorage", "OneDrive-*", "**", ENV_TAIL), recursive=True))
     for c in candidates:

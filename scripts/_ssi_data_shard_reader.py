@@ -50,10 +50,18 @@ sharded, else single-file write).
 from __future__ import annotations
 
 import json
+import sys as _sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+class MissingShardError(FileNotFoundError):
+    """A manifest declares a shard that is not on disk.
+
+    Raised rather than skipped since 17 November 2026; see the comment in
+    load_ssi_data for the run that made the case."""
 
 
 def _country_dir(country_slug: str, repo_root=None) -> Path:
@@ -67,7 +75,9 @@ def _country_dir(country_slug: str, repo_root=None) -> Path:
     return (Path(repo_root) if repo_root else REPO_ROOT) / country_slug
 
 
-def load_ssi_data(country_slug: str, repo_root=None) -> Tuple[Dict[str, Any], List[dict], bool]:
+def load_ssi_data(country_slug: str, repo_root=None,
+                  allow_missing_shards: bool = False
+                  ) -> Tuple[Dict[str, Any], List[dict], bool]:
     """Load a country's ssi-data.json, returning (manifest, substations, is_sharded).
 
     Handles both Convention #79 sharded format and legacy single-file.
@@ -81,6 +91,7 @@ def load_ssi_data(country_slug: str, repo_root=None) -> Tuple[Dict[str, Any], Li
 
     if is_sharded:
         subs = []
+        missing = []
         shard_list = data.get("substations_shards") or data.get("shards") or []
         for shard_ref in shard_list:
             if isinstance(shard_ref, dict):
@@ -91,13 +102,38 @@ def load_ssi_data(country_slug: str, repo_root=None) -> Tuple[Dict[str, Any], Li
                 continue
             shard_path = _country_dir(country_slug, repo_root) / shard_filename
             if not shard_path.exists():
-                # Left as a skip rather than a raise: this reader is imported by
-                # pipeline ingestion and merge, and making it throw here changes
-                # their behaviour, which is outside the scope that added
-                # repo_root. A caller that must not fail open compares
-                # len(subs) against the manifest's declared shard counts — the
-                # manifest is returned for exactly that purpose. See
-                # check_r3_variance.py::_read_fleet.
+                # IT RAISES NOW, AND 17 NOVEMBER 2026 IS WHY.
+                #
+                # This used to `continue`. The comment that stood here said the
+                # skip was "left as a raise would change the behaviour of
+                # pipeline ingestion and merge, which is outside the scope that
+                # added repo_root", and deferred the duty to "a caller that must
+                # not fail open", which compares len(subs) against the declared
+                # counts. Exactly one caller does that — check_r3_variance.py's
+                # _read_fleet. The pipeline's merge step does not.
+                #
+                # MEASURED COST OF THE DEFERRAL. On 17 November run #56 of
+                # pipeline-enrichment ran over `poland`, whose manifest named
+                # three shards and whose third had never been committed. This
+                # function returned the 19,212 records it could reach out of a
+                # declared 27,764; merge.py enriched them and called
+                # save_ssi_data(..., force_sharded=True), which re-sharded the
+                # fleet down to what it had been handed. The run went GREEN in
+                # 18m 37s and PUBLISHED a fleet 31% smaller with its bands
+                # recomputed over the remainder. Nothing anywhere said so.
+                #
+                # A reader of a 404 knows something is wrong. A reader of a
+                # silently shortened fleet does not, and neither does the
+                # instrument that published it. So: refuse, name the file, and
+                # let a caller that genuinely wants a partial read ask for one.
+                if not allow_missing_shards:
+                    raise MissingShardError(
+                        "%s/%s declares %d shard(s) and %s is not on disk; "
+                        "refusing to return a partial fleet. Pass "
+                        "allow_missing_shards=True only if a partial read is "
+                        "what you mean." % (country_slug, "ssi-data.json",
+                                            len(shard_list), shard_filename))
+                missing.append(shard_filename)
                 continue
             with open(shard_path) as f:
                 shard = json.load(f)
@@ -105,6 +141,14 @@ def load_ssi_data(country_slug: str, repo_root=None) -> Tuple[Dict[str, Any], Li
                 subs.extend(shard)
             elif isinstance(shard, dict):
                 subs.extend(shard.get("substations", []))
+        if missing:
+            # Only reachable with allow_missing_shards=True. Say it out loud:
+            # a partial read that nobody can see is the defect above.
+            print("WARNING: %s was read WITHOUT %d declared shard(s): %s — "
+                  "%d of a declared %d record(s)"
+                  % (country_slug, len(missing), ", ".join(missing), len(subs),
+                     sum(int(s.get("count") or 0) for s in shard_list
+                         if isinstance(s, dict))), file=_sys.stderr)
         return data, subs, True
 
     return data, data.get("substations") or [], False

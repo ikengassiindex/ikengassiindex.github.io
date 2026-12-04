@@ -262,6 +262,24 @@ def main():
     if check_mode:
         if changed:
             print(f"OUT OF SYNC: nav.js auto-section differs from countries.json")
+            # NAME WHAT DIFFERS - work-order row 32: a red step must carry its
+            # own words, not only its name. Added 26 November 2026, when this
+            # step had been red in CI since 9 November and its log could not
+            # say WHICH fleets: eleven of the lines are E313/E315's region
+            # count (+1 on each, whose reading is E117's ruling and still
+            # open), and one is chile's voltage tiers, stale since fde76595 -
+            # a different defect that the eleven had been hiding. Reports
+            # only; decides nothing and writes nothing.
+            old_lines = NAV_JS.read_text().splitlines()
+            new_lines = new_src.splitlines()
+            if len(old_lines) == len(new_lines):
+                for a, b in zip(old_lines, new_lines):
+                    if a != b:
+                        print(f"  committed: {a.strip()}")
+                        print(f"  generated: {b.strip()}")
+            else:
+                print(f"  line count differs: {len(old_lines)} committed, "
+                      f"{len(new_lines)} generated")
             print(f"  Run: python3 scripts/generate_nav_data.py")
             return 1
         print(f"OK: nav.js auto-section is in sync ({len(countries)} countries)")
