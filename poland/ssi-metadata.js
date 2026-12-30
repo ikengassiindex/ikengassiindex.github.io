@@ -21,7 +21,7 @@ window.SSIMetadata = (function () {
     { id:"GIOS",   name:"GIOŚ — Environmental Inspection", url:"gios.gov.pl", freq:"Real-time", res:"Station", vars:8, category:"Environment", feeds:"I6 (corrosion class, SO₂, PM exposure), air quality network" },
     { id:"UDT",    name:"UDT — Technical Inspection Office", url:"udt.gov.pl", freq:"Annual", res:"Distribution Company", vars:9, category:"Grid", feeds:"E1–E3, equipment compliance, transformer inspections, asset registration" },
     { id:"OSM",    name:"OpenStreetMap — Power Infrastructure", url:"overpass-api.de", freq:"Continuous", res:"Node", vars:8, category:"Infrastructure", feeds:"I4 (graph degree), topology, 2,248 substations mapped, PSE/DSO networks" },
-    { id:"COPER",  name:"Copernicus ERA5 — Climate Reanalysis", url:"cds.climate.copernicus.eu", freq:"Monthly", res:"Grid 0.25°", vars:6, category:"Climate", feeds:"Thermal stress, humidity, wind, CMIP6 forward projections for flood risk" },
+    { id:"CDS",  name:"Copernicus ERA5 — Climate Reanalysis", url:"cds.climate.copernicus.eu", freq:"Monthly", res:"Grid 0.25°", vars:6, category:"Climate", feeds:"Thermal stress, humidity, wind, CMIP6 forward projections for flood risk" },
     { id:"KZGW",   name:"KZGW — Wody Polskie (Water Authority)", url:"wody.gov.pl", freq:"Annual", res:"Coastal Grid", vars:5, category:"Hazard", feeds:"I5 (flood hazard ISOK maps), river basin plans, drought data, water stress" },
     { id:"KOBiZE", name:"KOBiZE — National Emissions Centre", url:"kobize.pl", freq:"Quarterly", res:"Mining Region", vars:4, category:"Industrial", feeds:"I9 (coal transition risk), CO₂ emissions by installation, EU ETS data" },
     { id:"GUGiK",  name:"GUGiK — Geodesy & Cartography", url:"geoportal.gov.pl", freq:"Annual", res:"Utility Service", vars:5, category:"Environment", feeds:"Land use, infrastructure mapping, BDOT10k database, DEM, orthophotos" },
@@ -30,18 +30,13 @@ window.SSIMetadata = (function () {
     { id:"PSEW",   name:"PSEW — Polish Wind Energy Assoc.", url:"psew.pl", freq:"Monthly", res:"Regional", vars:5, category:"Transition", feeds:"S1 (RE capacity), T1–T2, wind capacity by region, curtailment data" },
     { id:"IEO",    name:"IEO — Institute for Renewable Energy", url:"ieo.pl", freq:"Annual", res:"Region", vars:3, category:"Transition", feeds:"S1 (DER/PV penetration), T1 (solar capacity), prosumer statistics" },
     { id:"DSO",    name:"DSO Reports (PGE, Tauron, Enea, Energa, Stoen)", url:"", freq:"Annual", res:"Distribution Company", vars:4, category:"Grid", feeds:"S1 variant (thermal plant load), CAPEX, SAIDI/SAIFI, transformer inventories" },
-    { id:"ENTSO",  name:"ENTSO-E Transparency Platform", url:"transparency.entsoe.eu", freq:"Hourly", res:"Substation", vars:2, category:"Grid", feeds:"C1 (capacity), cross-border flows, generation adequacy" },
+    { id:"ENTSE",  name:"ENTSO-E Transparency Platform", url:"transparency.entsoe.eu", freq:"Hourly", res:"Substation", vars:2, category:"Grid", feeds:"C1 (capacity), cross-border flows, generation adequacy" },
     { id:"EURO",   name:"Eurostat — EU Statistics", url:"ec.europa.eu/eurostat", freq:"Annual", res:"Comuna", vars:3, category:"Socio-Econ", feeds:"E2 (population served), water-energy nexus, SILC energy poverty" },
     { id:"MARINE", name:"IPCC / Copernicus Marine", url:"climate.copernicus.eu", freq:"Static", res:"Coastal Grid", vars:2, category:"Environment", feeds:"D5 (Baltic sea-level rise projections), coastal models, erosion risk" },
-    { id:"SOLAR",  name:"SolarGIS — Global Solar Atlas", url:"globalsolaratlas.info", freq:"Static", res:"Global", vars:3, category:"Transition", feeds:"T1 (PV resource mapping), solar irradiance (GHI, DNI) for Poland" },
-    { id:"HEALTH", name:"Ministry of Health / NFZ", url:"", freq:"Annual", res:"Health District", vars:3, category:"Socio-Econ", feeds:"E2 (hospital locations), critical infrastructure mapping, healthcare criticality" },
+    { id:"SOLARGIS",  name:"SolarGIS — Global Solar Atlas", url:"globalsolaratlas.info", freq:"Static", res:"Global", vars:3, category:"Transition", feeds:"T1 (PV resource mapping), solar irradiance (GHI, DNI) for Poland" },
     { id:"BGK",    name:"BGK — National Development Bank", url:"bgk.pl", freq:"Annual", res:"Region", vars:5, category:"Economic", feeds:"E3 (business density), infrastructure investment data by województwo" },
-    { id:"RDOS",   name:"RDOŚ — Environmental Directorates", url:"", freq:"Annual", res:"Protected Area", vars:4, category:"Environment", feeds:"E2 variant (Natura 2000), protected areas, environmental constraints" },
-    { id:"INTERIOR", name:"Ministry of Interior — Migration", url:"", freq:"Annual", res:"Comuna", vars:5, category:"Socio-Econ", feeds:"E2–E3, residence permits, Ukrainian refugee data, net migration" },
-    { id:"PORTS",  name:"Port Authority (Gdańsk, Gdynia, Szczecin)", url:"", freq:"Quarterly", res:"Mining District", vars:3, category:"Industrial", feeds:"Regional economic proxy, Baltic shipping impact" },
-    { id:"GDDKiA", name:"GDDKiA — Road Infrastructure", url:"gddkia.gov.pl", freq:"Annual", res:"Road Network", vars:3, category:"Environment", feeds:"Infrastructure density proxy, transport nodes" },
-    { id:"CIREN",  name:"CIREN — Soil Data (PIG supplement)", url:"", freq:"Annual", res:"Grid 1 km", vars:6, category:"Infrastructure", feeds:"I6 (ISO 9223 corrosion by soil), soil properties, vegetation index" },
-    { id:"WORLD",  name:"World Bank / OECD", url:"", freq:"Annual", res:"National", vars:4, category:"Socio-Econ", feeds:"International benchmarks, socio-economic indicators, cross-validation" }
+    { id:"RDOS",   name:"RDOŚ — Environmental Directorates", url:"geoserwis.gdos.gov.pl", freq:"Annual", res:"Protected Area", vars:4, category:"Environment", feeds:"E2 variant (Natura 2000), protected areas, environmental constraints" },
+    { id:"GDDKiA", name:"GDDKiA — Road Infrastructure", url:"gddkia.gov.pl", freq:"Annual", res:"Road Network", vars:3, category:"Environment", feeds:"Infrastructure density proxy, transport nodes" }
   ];
 
   // ─── 7 Data Layers (101 variables across A / B.1 / B.2 / B.3 / C / D / E) ─────────

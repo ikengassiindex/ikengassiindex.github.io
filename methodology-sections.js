@@ -245,9 +245,11 @@
     tbody.innerHTML = checks.map(function (v) {
       var status = v.status || '';
       var statusIcon  = status === 'verified' ? '✓' :
-                       status === 'expected' ? '✓ expected' : '⏳ new';
+                       status === 'expected' ? '✓ expected' :
+                       status === 'measured' ? '◐ measured' : '⏳ new';
       var statusColor = status === 'verified' ? 'var(--sage)' :
-                        status === 'expected' ? 'var(--sage)' : '#0e7490';
+                        status === 'expected' ? 'var(--sage)' :
+                        status === 'measured' ? 'var(--bronze)' : '#0e7490';
       return '<tr' + (v.isNew ? ' style="background:#e0f7fa11"' : '') + '>' +
              '<td style="font-weight:500">' + (v.check || '') + '</td>' +
              '<td style="font-size:12px">' + (v.criterion || '') + '</td>' +

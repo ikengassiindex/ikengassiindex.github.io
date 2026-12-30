@@ -13,7 +13,7 @@ window.SSIMetadata = (function () {
   // ─── 34 Verified Data Sources ─────────────────────────────
   const DATA_SOURCES = [
 { id:"STATCAN", name:"StatCan — Statistics Canada", url:"statcan.gc.ca", freq:"Annual", res:"Census Division", vars:12, category:"Socio-Econ", feeds:"R3 demographics, GDP per capita, energy poverty proxies, dwelling characteristics" },
-    { id:"CER", name:"Canada Energy Regulator (CER)", url:"cer-rec.gc.ca", freq:"Quarterly", res:"Province", vars:8, category:"Grid", feeds:"Pipeline + electricity transmission regulation, market intelligence" },
+    { id:"CER", name:"Canada Energy Regulator (CER)", url:"cer-rec.gc.ca", freq:"Quarterly", res:"Province", vars:8, category:"Grid", feeds:"Named in this fleet's data file as a source of the adaptive-capacity modifier (R8) and in its source note. No CER file is held." },
     { id:"IESO", name:"IESO — Ontario (Independent Electricity System Operator)", url:"ieso.ca", freq:"Real-time", res:"Bidding zone", vars:10, category:"Grid", feeds:"T1 DER variability, generation mix, hourly LMP (Ontario)" },
     { id:"AESO", name:"AESO — Alberta Electric System Operator", url:"aeso.ca", freq:"Real-time", res:"Bidding zone", vars:10, category:"Grid", feeds:"T1 DER variability, generation mix, hourly market (Alberta)" },
     { id:"HQUEB", name:"Hydro-Québec", url:"hydroquebec.com", freq:"Annual", res:"Province", vars:6, category:"Grid", feeds:"Transmission + generation data, large-hydro storage" },
@@ -22,7 +22,6 @@ window.SSIMetadata = (function () {
     { id:"ECCC", name:"Environment & Climate Change Canada", url:"climate.weather.gc.ca", freq:"Daily", res:"Station", vars:5, category:"Climate", feeds:"National met service, climate normals, ice-storm events" },
     { id:"CLIMD", name:"Canadian Centre for Climate Services", url:"climatedata.ca", freq:"Annual", res:"~10 km", vars:4, category:"Climate", feeds:"R2 downscaled climate projections (CMIP6 ensemble)" },
     { id:"GSC", name:"Geological Survey of Canada", url:"geoscan.nrcan.gc.ca", freq:"Static", res:"National", vars:3, category:"Hazard", feeds:"NSHM seismic hazard model (2020 update); CHIS hazard maps" },
-    { id:"NEB-W", name:"NEB / CER Water Use", url:"cer-rec.gc.ca/en/data-analysis", freq:"Annual", res:"Watershed", vars:2, category:"Environment", feeds:"Hydro plant water-use accounting" },
     { id:"STATCAN-EI", name:"StatCan Energy Intensity Tables", url:"statcan.gc.ca/en/topics-start/energy", freq:"Annual", res:"Province", vars:3, category:"Economic", feeds:"R3 energy intensity, household energy expenditure" },
     { id:"OSM", name:"OpenStreetMap Power Infrastructure", url:"overpass-api.de", freq:"Weekly", res:"Node/edge", vars:3, category:"Infrastructure", feeds:"R4 graph topology, BC, bridges; substation registry" },,
     { id:"CDS", name:"Copernicus CDS / ERA5-Land", url:"cds.climate.copernicus.eu", freq:"Annual", res:"0.1° (~11 km)", vars:5, category:"Climate", feeds:"R2 Δ_climate (t_mean_c, heat_days, ice_days at 0.1° land grid)", registration: true },,
@@ -30,13 +29,15 @@ window.SSIMetadata = (function () {
     { id:"GHCN-D", name:"NOAA GHCN-Daily (global meteorological stations)", url:"ncei.noaa.gov", freq:"Daily", res:"Station", vars:4, category:"Climate", feeds:"Climate fallback when ERA5-Land degraded" },,
     { id:"IEEE", name:"IEEE C57.91 / IEC 60076 (transformer thermal model)", url:"standards.ieee.org", freq:"Static", res:"Asset-level", vars:16, category:"Standards", feeds:"I5 thermal model, B.3 Markov states" },,
     { id:"NASA", name:"NASA FIRMS active-fire detection", url:"firms.modaps.eosdis.nasa.gov", freq:"Daily", res:"375 m / 1 km", vars:2, category:"Hazard", feeds:"R6d wildfire activity detection (VIIRS / MODIS)" },,
-    { id:"INFORM", name:"INFORM Risk Index (humanitarian-context)", url:"drmkc.jrc.ec.europa.eu/inform-index", freq:"Annual", res:"National", vars:3, category:"Hazard", feeds:"R6 climate-physical cross-validation" },,
-    { id:"IRENA", name:"IRENA Renewable Capacity Statistics", url:"irena.org", freq:"Annual", res:"National", vars:2, category:"Transition", feeds:"T1 renewable capacity benchmark" },,
+    { id:"INFORM", name:"INFORM Risk Index (humanitarian-context)", url:"drmkc.jrc.ec.europa.eu/inform-index", freq:"Annual", res:"National", vars:3, category:"Hazard", feeds:"Named in this fleet's data file as a source of the compound-hazard modifier (R9). No INFORM file is held." },,
+    { id:"IRENA", name:"IRENA Renewable Capacity Statistics", url:"irena.org", freq:"Annual", res:"National", vars:2, category:"Transition", feeds:"Cited by the script that typed the national value behind this fleet's distributed-generation ratios (T1). No IRENA file is held." },,
     { id:"IEA", name:"IEA World Energy Outlook", url:"iea.org", freq:"Annual", res:"National", vars:3, category:"Transition", feeds:"T1 energy-mix benchmark" },,
-    { id:"NGFS", name:"NGFS climate-stress scenarios", url:"ngfs.net", freq:"Annual", res:"National", vars:2, category:"Climate", feeds:"R2 forward climate trajectory scenarios" },,
     { id:"CMIP6", name:"CMIP6 climate-projection ensemble", url:"esgf-node.llnl.gov", freq:"Static", res:"~1° grid", vars:3, category:"Climate", feeds:"R2 CMIP6 SSP2-4.5 forward projection" },,
     { id:"PVGIS", name:"EU JRC PVGIS solar radiation database", url:"joint-research-centre.ec.europa.eu/pvgis", freq:"Static", res:"~1 km", vars:2, category:"Transition", feeds:"T1 solar resource baseline" },,
-    { id:"OPEN-M", name:"Open-Meteo Historical Weather", url:"open-meteo.com", freq:"Hourly", res:"~1 km", vars:3, category:"Climate", feeds:"I1-I3 storm/heat-wave event extraction" }
+    { id:"CANVEC-RES", name:"NRCan CanVec 50K — Resource Management theme", url:"ftp.maps.canada.ca", freq:"Continuous", res:"Asset-level", vars:1, category:"Infrastructure", feeds:"Substation registry (location), source CA-C1-canvec-resmgt" },
+    { id:"NS-NSTDB", name:"Nova Scotia NSTDB Utilities (GeoNova)", url:"data.novascotia.ca", freq:"Continuous", res:"Asset-level", vars:1, category:"Infrastructure", feeds:"Substation registry (location), source CA-C4-ns-nstdb-utilities-point" },
+    { id:"YEC-GEOYUKON", name:"Yukon Energy Corporation substations via GeoYukon", url:"mapservices.gov.yk.ca", freq:"Continuous", res:"Asset-level", vars:1, category:"Infrastructure", feeds:"Substation registry (location), source CA-C3-yec-substations" },
+    { id:"OECD-REG", name:"OECD Regional Economy database (DSD_REG_ECO)", url:"sdmx.oecd.org", freq:"Annual", res:"TL2 region", vars:2, category:"Socio-Econ", feeds:"E2 regional value added per head (GVA/POP) and GDP per head (USD PPP)" }
   ];
 
   // ─── 7 Data Layers (101 variables across A / B.1 / B.2 / B.3 / C / D / E) ─────────

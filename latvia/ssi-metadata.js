@@ -29,13 +29,9 @@ window.SSIMetadata = (function () {
     { id:"GHCN-D", name:"NOAA GHCN-Daily (global meteorological stations)", url:"ncei.noaa.gov", freq:"Daily", res:"Station", vars:4, category:"Climate", feeds:"Climate fallback when ERA5-Land degraded" },,
     { id:"IEEE", name:"IEEE C57.91 / IEC 60076 (transformer thermal model)", url:"standards.ieee.org", freq:"Static", res:"Asset-level", vars:16, category:"Standards", feeds:"I5 thermal model, B.3 Markov states" },,
     { id:"NASA", name:"NASA FIRMS active-fire detection", url:"firms.modaps.eosdis.nasa.gov", freq:"Daily", res:"375 m / 1 km", vars:2, category:"Hazard", feeds:"R6d wildfire activity detection (VIIRS / MODIS)" },,
-    { id:"INFORM", name:"INFORM Risk Index (humanitarian-context)", url:"drmkc.jrc.ec.europa.eu/inform-index", freq:"Annual", res:"National", vars:3, category:"Hazard", feeds:"R6 climate-physical cross-validation" },,
-    { id:"IRENA", name:"IRENA Renewable Capacity Statistics", url:"irena.org", freq:"Annual", res:"National", vars:2, category:"Transition", feeds:"T1 renewable capacity benchmark" },,
     { id:"IEA", name:"IEA World Energy Outlook", url:"iea.org", freq:"Annual", res:"National", vars:3, category:"Transition", feeds:"T1 energy-mix benchmark" },,
-    { id:"NGFS", name:"NGFS climate-stress scenarios", url:"ngfs.net", freq:"Annual", res:"National", vars:2, category:"Climate", feeds:"R2 forward climate trajectory scenarios" },,
     { id:"CMIP6", name:"CMIP6 climate-projection ensemble", url:"esgf-node.llnl.gov", freq:"Static", res:"~1° grid", vars:3, category:"Climate", feeds:"R2 CMIP6 SSP2-4.5 forward projection" },,
     { id:"PVGIS", name:"EU JRC PVGIS solar radiation database", url:"joint-research-centre.ec.europa.eu/pvgis", freq:"Static", res:"~1 km", vars:2, category:"Transition", feeds:"T1 solar resource baseline" },,
-    { id:"OPEN-M", name:"Open-Meteo Historical Weather", url:"open-meteo.com", freq:"Hourly", res:"~1 km", vars:3, category:"Climate", feeds:"I1-I3 storm/heat-wave event extraction" }
   ];
 
   // ─── 7 Data Layers (101 variables across A / B.1 / B.2 / B.3 / C / D / E) ─────────

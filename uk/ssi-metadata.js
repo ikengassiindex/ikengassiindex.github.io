@@ -12,7 +12,7 @@ window.SSIMetadata = (function () {
 
   // ─── 34 Verified Data Sources ─────────────────────────────
   const DATA_SOURCES = [
-{ id: 'OFGEM',   name: 'Ofgem (Office of Gas and Electricity Markets)', url: 'ofgem.gov.uk',                     freq: 'Annual',    res: 'County',       vars: 8,  category: 'Grid',          feeds: 'C1–C4 (SAIDI/SAIFI/CAIDI), quality regulation' },
+{ id: 'OFGEM',   name: 'Ofgem (Office of Gas and Electricity Markets)', url: 'ofgem.gov.uk',                     freq: 'Annual',    res: 'DNO-level',    vars: 8,  category: 'Grid',          feeds: 'C1–C4 (SAIDI/SAIFI/CAIDI), quality regulation' },
     { id: 'DESNZ',   name: 'BEIS/DESNZ (Dept for Energy Security and Net Zero)', url: 'gov.uk/desnz',              freq: 'Quarterly', res: 'County',       vars: 5,  category: 'Transition',    feeds: 'T1 DER capacity, solar/wind registry' },
     { id: 'ONS',    name: 'ONS (Office for National Statistics)',                     url: 'ons.gov.uk',                     freq: 'Annual',    res: 'County',       vars: 8,  category: 'Socio-Econ',    feeds: 'R3 population, elderly, GDP, fiscal capacity' },
     { id: 'NGESO',    name: 'NGESO (National Grid ESO) — Data Portal',               url: 'nationalgrideso.com',                     freq: 'Hourly',    res: 'Bidding zone',    vars: 3,  category: 'Grid',          feeds: 'T1 peak load, generation mix, DER variability' },
@@ -22,10 +22,7 @@ window.SSIMetadata = (function () {
     { id: 'ENTSE',  name: 'ENTSO-E Transparency',                                        url: 'transparency.entsoe.eu',     freq: 'Hourly',    res: 'Bidding zone',    vars: 2,  category: 'Transition',    feeds: 'T1 DER variability, cross-border flows', registration: true },
     { id: 'DEFRA', name: 'DEFRA/EA (Dept for Environment, Food & Rural Affairs)',            url: 'data.gov.uk/environment-agency',              freq: 'Annual',    res: 'regions',            vars: 4,  category: 'Environment',   feeds: 'Energy poverty, environmental indicators' },
     { id: 'DIM',    name: 'Dimovski et al. (2025)',                                       url: 'Academic paper',             freq: 'Static',    res: 'Municipal',       vars: 3,  category: 'Grid',          feeds: 'S1 breakpoints, calibration data' },
-    { id: 'OM',     name: 'Open-Meteo Historical Weather',                                url: 'open-meteo.com',             freq: 'Hourly',    res: '~1 km',           vars: 3,  category: 'Climate',       feeds: 'I1–I3 snow/ice, storms, heat-wave events' },
     { id: 'IEEE',   name: 'IEEE C57.91 / IEC 60076',                                     url: 'standards.ieee.org',         freq: 'Static',    res: 'Asset-level',     vars: 16, category: 'Standards',     feeds: 'I5 thermal model, B.3 Markov states' },
-    { id: 'JRC',    name: 'JRC DNO Observatory',                                          url: 'ses.jrc.ec.europa.eu',       freq: 'Annual',    res: 'DNO-level',       vars: 2,  category: 'Grid',          feeds: 'R7 county-level cyber-exposure (secondary)' },
-    { id: 'EEA',    name: 'EEA Air Quality e-Reporting',                                  url: 'eea.europa.eu',              freq: 'Annual',    res: '~1 km + station', vars: 3,  category: 'Environment',   feeds: 'I8 PM2.5, NO₂, O₃ corrosion' },
     { id: 'EURO',   name: 'Eurostat Energy Statistics',                                   url: 'ec.europa.eu/eurostat',      freq: 'Annual',    res: 'NUTS2',           vars: 3,  category: 'Economic',      feeds: 'Energy poverty cross-validation' },
     { id: 'DESI',   name: 'DESI Digital Economy Index',                                   url: 'digital-strategy.ec.europa.eu', freq: 'Annual', res: 'EU Regional',     vars: 2,  category: 'Socio-Econ',    feeds: 'R7 county-level cyber-exposure (primary DESI input)' },
     { id: 'NCSC',   name: 'NCSC (National Cyber Security Centre)',                     url: 'ncsc.gov.uk',            freq: 'Annual',    res: 'National',        vars: 2,  category: 'Cyber',         feeds: 'National cyber resilience baseline' },
@@ -37,11 +34,10 @@ window.SSIMetadata = (function () {
     { id: 'ONS-E',  name: 'ONS Economic Statistics',                                      url: 'ons.gov.uk',                     freq: 'Annual',    res: 'regions',            vars: 3,  category: 'Economic',      feeds: 'GDP sectoral, R&D intensity, energy poverty' },
     { id: 'ONS-LM',   name: 'ONS Labour Market Statistics',                   url: 'ons.gov.uk/employmentandlabourmarket',                    freq: 'Monthly',   res: 'County',       vars: 1,  category: 'Socio-Econ',    feeds: 'Unemployment rates' },
     { id: 'NGESO-S',  name: 'NGESO Statistical Series',                                       url: 'nationalgrideso.com/data-portal', freq: 'Annual', res: 'regions',            vars: 2,  category: 'Grid',          feeds: 'Countyl capacity breakdown, grid investment' },
-    { id: 'BGS-SH',   name: 'BGS Seismic Hazard Assessment',                                         url: 'bgs.ac.uk/earthquakes',             freq: 'Static',    res: 'Municipal',       vars: 1,  category: 'Standards',     feeds: 'Seismic zone classification' },
     { id: 'NR',   name: 'Network Rail Statistics',                                          url: 'networkrail.co.uk',                    freq: 'Annual',    res: 'Countyl',      vars: 1,  category: 'Infrastructure',feeds: 'Transport infrastructure proxy' },
     { id: 'DFT',    name: 'DfT/DVLA (Driver and Vehicle Licensing Agency)',                           url: 'gov.uk/dft',                     freq: 'Annual',    res: 'Countyl',      vars: 1,  category: 'Transition',    feeds: 'EV registration data' },
     { id: 'ONS-GEO', name: 'ONS Geography Registry',                                       url: 'ons.gov.uk',                     freq: 'Static',    res: 'Countyl',      vars: 1,  category: 'Infrastructure',feeds: 'County code join key, region mapping' },
-    { id: 'OFGEM-M', name: 'Ofgem RIIO Monitoring Report',                                       url: 'ofgem.gov.uk',                    freq: 'Annual',    res: 'DNO-level',       vars: 2,  category: 'Grid',          feeds: 'CAIDI, restoration speed, quality regulation' },
+    { id: 'DNO-AREAS', name: 'DNO licence areas (Northern Powergrid open-data portal)', url: 'northernpowergrid.opendatasoft.com', freq: 'Static', res: 'Licence area', vars: 1, category: 'Grid', feeds: '_uk_dno_area per substation (GB only; Northern Ireland declared absent)' }
   ];
 
   // ─── 7 Data Layers (101 variables across A / B.1 / B.2 / B.3 / C / D / E) ─────────

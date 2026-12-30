@@ -53,8 +53,8 @@
       },
       getProfile: function (d) {
         return [
-          ['Insulation Risk (I component)', (d.components && d.components.I != null) ? d.components.I.toFixed(3) : '—'],
-          ['Environment Component (E)', (d.components && d.components.E != null) ? d.components.E.toFixed(3) : '—'],
+          ['Infrastructure (I component)', (d.components && d.components.I != null) ? d.components.I.toFixed(3) : '—'],
+          ['Economic Component (E)', (d.components && d.components.E != null) ? d.components.E.toFixed(3) : '—'],
           ['Seismic PGA', ((d.seismic && d.seismic.pga_g) || '—') + 'g (Zone ' + ((d.seismic && d.seismic.zone) || '—') + ')'],
           ['Markov Risk Score', (d.markov && d.markov.risk_score != null) ? d.markov.risk_score.toFixed(3) : '—'],
           ['ETTC (time to criticality)', (((d.markov && (d.markov.ettc_years || d.markov.ETTC_years)) || '—')) + ' years'],
@@ -140,7 +140,7 @@
       getProfile: function (d) {
         return [
           ['R_median (composite)', d.R_median != null ? d.R_median.toFixed(3) : '—'],
-          ['R_base (pre-modifier)', (function () { var v = (d.R_base != null ? d.R_base : d.R_base_median); return v != null ? v.toFixed(3) : '—'; })()],
+          ['R_base (pre-modifier)', (d.R_base_median != null) ? d.R_base_median.toFixed(3) : '—'],
           ['Modifier Impact', (function () {
             if (d.modifier_pct != null) return d.modifier_pct;
             if (d.modifier_impact != null && d.R_base_median) {
@@ -148,11 +148,11 @@
             }
             return '—';
           })() + '%'],
-          ['C (Condition)', (d.components && d.components.C != null) ? d.components.C.toFixed(3) : '—'],
+          ['C (Continuity)', (d.components && d.components.C != null) ? d.components.C.toFixed(3) : '—'],
           ['V (Voltage)', (d.components && d.components.V != null) ? d.components.V.toFixed(3) : '—'],
-          ['I (Insulation/Climate)', (d.components && d.components.I != null) ? d.components.I.toFixed(3) : '—'],
-          ['E (Environment)', (d.components && d.components.E != null) ? d.components.E.toFixed(3) : '—'],
-          ['S (Seismic)', (d.components && d.components.S != null) ? d.components.S.toFixed(3) : '—'],
+          ['I (Infrastructure)', (d.components && d.components.I != null) ? d.components.I.toFixed(3) : '—'],
+          ['E (Economic)', (d.components && d.components.E != null) ? d.components.E.toFixed(3) : '—'],
+          ['S (Saturation)', (d.components && d.components.S != null) ? d.components.S.toFixed(3) : '—'],
           ['T (Transition)', (d.components && d.components.T != null) ? d.components.T.toFixed(3) : '—']
         ];
       },

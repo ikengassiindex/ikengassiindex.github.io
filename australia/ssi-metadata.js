@@ -12,14 +12,14 @@ window.SSIMetadata = (function () {
 
   // ─── 34 Verified Data Sources ─────────────────────────────
   const DATA_SOURCES = [
-{ id:"AEMO",  name:"AEMO (Australian Energy Market Operator)", url:"aemo.com.au", freq:"Monthly", res:"Substation", vars:12, category:"Grid", feeds:"C1–C4, I2, S1–S2, network topology" },
+{ id:"AEMO",  name:"AEMO (Australian Energy Market Operator)", url:"aemo.com.au", freq:"Monthly", res:"Substation", vars:12, category:"Grid", feeds:"Named in this fleet's data file as a source of the adaptive-capacity (R8) and compound-hazard (R9) modifiers and in its source note. No AEMO file is held." },
     { id:"AER",   name:"AER (Australian Energy Regulator)", url:"aer.gov.au", freq:"Annual", res:"DNSP", vars:10, category:"Grid", feeds:"C1–C4, V1–V2, I1, benchmarking data", registration:true },
     { id:"ABS",   name:"ABS (Australian Bureau of Statistics)", url:"abs.gov.au", freq:"Annual", res:"SA4", vars:9, category:"Socio-Econ", feeds:"E1–E3, population, income, unemployment" },
     { id:"BOM",   name:"Bureau of Meteorology", url:"bom.gov.au", freq:"Monthly", res:"Station", vars:7, category:"Climate", feeds:"I3 (thermal stress), bushfire, cyclone exposure" },
     { id:"CSIRO", name:"CSIRO — Energy Research", url:"csiro.au", freq:"Annual", res:"National", vars:4, category:"Transition", feeds:"T1–T2, renewable integration, GenCost" },
     { id:"GA",    name:"Geoscience Australia", url:"ga.gov.au", freq:"Static", res:"Grid 0.1°", vars:5, category:"Hazard", feeds:"I5 (seismic PGA), flood mapping, landslide zones" },
-    { id:"OSM",   name:"OpenStreetMap — Power Infrastructure", url:"openstreetmap.org", freq:"Continuous", res:"Node", vars:8, category:"Infrastructure", feeds:"I4 (graph degree), topology, 8,500 substations mapped" },
-    { id:"COPER", name:"Copernicus ERA5 — Climate Reanalysis", url:"cds.climate.copernicus.eu", freq:"Monthly", res:"Grid 0.25°", vars:6, category:"Climate", feeds:"Thermal stress, humidity, wind, CMIP6 forward projections" },
+    { id:"OSM",   name:"OpenStreetMap — Power Infrastructure", url:"overpass-api.de", freq:"Continuous", res:"Node", vars:8, category:"Infrastructure", feeds:"I4 (graph degree), topology, 8,500 substations mapped" },
+    { id:"CDS", name:"Copernicus ERA5 — Climate Reanalysis", url:"cds.climate.copernicus.eu", freq:"Monthly", res:"Grid 0.25°", vars:6, category:"Climate", feeds:"Thermal stress, humidity, wind, CMIP6 forward projections" },
     { id:"CER",   name:"Clean Energy Regulator — DER Register", url:"cleanenergyregulator.gov.au", freq:"Quarterly", res:"Postcode", vars:5, category:"Transition", feeds:"S1 (DER capacity), T1 (RE share), rooftop solar" },
     { id:"AEMC",  name:"AEMC (Australian Energy Market Commission)", url:"aemc.gov.au", freq:"Annual", res:"National", vars:3, category:"Economic", feeds:"E1 (energy price index), market reform tracking" },
     { id:"ARENA", name:"ARENA (Australian Renewable Energy Agency)", url:"arena.gov.au", freq:"Annual", res:"REZ", vars:3, category:"Transition", feeds:"T2 (transition readiness), REZ capacity planning" },
@@ -28,7 +28,6 @@ window.SSIMetadata = (function () {
     { id:"DCCEEW", name:"DCCEEW — Climate & Energy", url:"dcceew.gov.au", freq:"Annual", res:"National", vars:3, category:"Environment", feeds:"T2, emissions intensity, climate policy projections" },
     { id:"ENA",   name:"Energy Networks Australia", url:"energynetworks.com.au", freq:"Annual", res:"DNSP", vars:4, category:"Grid", feeds:"Network investment, asset condition benchmarking" },
     { id:"PHIDU", name:"PHIDU — Social Health Atlas", url:"phidu.torrens.edu.au", freq:"Annual", res:"SA4", vars:3, category:"Socio-Econ", feeds:"Energy poverty, health vulnerability, elderly exposure" },
-    { id:"AEMO-ISP", name:"AEMO — Integrated System Plan", url:"aemo.com.au/isp", freq:"Biennial", res:"REZ", vars:4, category:"Transition", feeds:"T1–T2, S1, REZ planning, generation mix" },
     { id:"AUSGRID", name:"Ausgrid (NSW)", url:"ausgrid.com.au", freq:"Annual", res:"Substation", vars:6, category:"Grid", feeds:"C1–C4, asset age, capacity data", registration:true },
     { id:"ENERGEX", name:"Energex (QLD)", url:"energex.com.au", freq:"Annual", res:"Substation", vars:5, category:"Grid", feeds:"C1–C4, reliability indices", registration:true },
     { id:"SAPN",  name:"SA Power Networks", url:"sapowernetworks.com.au", freq:"Annual", res:"Substation", vars:5, category:"Grid", feeds:"C1–C4, restoration times", registration:true },
@@ -36,7 +35,7 @@ window.SSIMetadata = (function () {
     { id:"WEST",  name:"Western Power", url:"westernpower.com.au", freq:"Annual", res:"Substation", vars:5, category:"Grid", feeds:"C1–C4, SWIS network data", registration:true },
     { id:"IEC-IEEE", name:"IEEE / IEC Standards", url:"ieee.org", freq:"Static", res:"Reference", vars:3, category:"Standards", feeds:"Thermal limits (IEEE C57.91), degradation curves, PQ standards" },
     { id:"EUROSTAT", name:"Eurostat / IEA — Cross-country", url:"eurostat.ec.europa.eu", freq:"Annual", res:"Country", vars:2, category:"Standards", feeds:"EU SAIDI benchmark, unplanned outage comparisons" },
-    { id:"OM-ERA5", name:"Open-Meteo / ERA5", url:"open-meteo.com", freq:"Monthly", res:"Grid 0.25°", vars:4, category:"Climate", feeds:"Temperature extremes, cyclone track, bushfire weather" }
+    { id:"OECD-REG", name:"OECD Regional Economy database (DSD_REG_ECO)", url:"sdmx.oecd.org", freq:"Annual", res:"TL2 region", vars:2, category:"Socio-Econ", feeds:"E2 regional value added per head (GVA/POP) and GDP per head (USD PPP)" }
   ];
 
   // ─── 7 Data Layers (101 variables across A / B.1 / B.2 / B.3 / C / D / E) ─────────

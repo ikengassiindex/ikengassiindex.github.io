@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="SSI v4.2 methodology — master equation, 6 components, 11 modifiers, 101 variables, 30 data sources, 59,744 substations, Re composite, Monte Carlo uncertainty. Open, reproducible." data-canonical-content="page-headline">
+<meta name="description" content="SSI v4.2 methodology — master equation, 6 components, 11 modifiers, 101 variables, 26 data sources, 59,744 substations, Re composite, Monte Carlo uncertainty. Open, reproducible." data-canonical-content="page-headline">
 <meta name="theme-color" content="#941914">
 <title>SSI Index — United Kingdom — Methodology (v4.2)</title>
 <link rel="stylesheet" href="../style.css?v=1c6895a94c">
@@ -27,9 +27,9 @@ window.SSI_CANONICAL_LITERALS = {
 </script>
 
 <script src="../ssi-versions.js?_=20260614-s17"></script>
-<script src="../nav.js?v=4853aefd2a"></script>
+<script src="../nav.js?v=45eece5ca2"></script>
 <script src="../ssi-engine.js?v=3a6c2469b7"></script>
-<script src="ssi-metadata.js?v=528f39914f"></script>
+<script src="ssi-metadata.js?v=f82e32b7bf"></script>
 <script src="../intelligence/intelligence-loader.js?v=20260721-wave4-r4r5r6" data-country="uk" id="ssi-methodology-page"></script>
 <script>renderNav('methodology');</script>
 
@@ -60,7 +60,7 @@ window.SSI_CANONICAL_LITERALS = {
  <div class="method-step-content">
  <h3>Ingest</h3>
  <p>
- 101 variables from 30 verified public data sources &mdash; Ofgem, NESO, 14 DSOs (UK Power Networks, SSEN, NPg, ENWL, Western Power, etc.), DESNZ + Crown Estate, ONS, DEFRA (Environment Agency Flood Map flood + Forestry Commission UK Fire Statistics wildfire), national forestry agency, national energy-research institute, ENTSO-E, Copernicus CDS / EFFIS / ERA5 Bourgouin, NASA FIRMS, EU-SILC + national household survey, OpenStreetMap, Eurostat, national system-research institute, national environment ministry, national geoportal, and others. Zero proprietary SCADA dependencies. Maximum ingestion frequency: weekly. v4.2 covers the <span data-canonical="fleet.total">59,744</span>-substation United Kingdom fleet end-to-end.
+ 101 variables from 26 verified public data sources &mdash; Ofgem, NESO, 14 DSOs (UK Power Networks, SSEN, NPg, ENWL, Western Power, etc.), DESNZ + Crown Estate, ONS, DEFRA (Environment Agency Flood Map flood + Forestry Commission UK Fire Statistics wildfire), national forestry agency, national energy-research institute, ENTSO-E, Copernicus CDS / EFFIS / ERA5 Bourgouin, NASA FIRMS, EU-SILC + national household survey, OpenStreetMap, Eurostat, national system-research institute, national environment ministry, national geoportal, and others. Zero proprietary SCADA dependencies. Maximum ingestion frequency: weekly. v4.2 covers the <span data-canonical="fleet.total">59,744</span>-substation United Kingdom fleet end-to-end.
  </p>
  </div>
  </div>
@@ -221,7 +221,7 @@ window.SSI_CANONICAL_LITERALS = {
  <!-- Modifiers -->
  <div class="card animate-in" style="margin-bottom:32px">
  <div class="card-header">
- <h3>Modifiers R2&ndash;R10 — 11 in active register + R2 internal (incl. R6a/R6b/R6c/R6d/R6e + R8 R-relief + R9 step + R10 justice)</h3>
+ <h3 id="method-modifiers">Modifiers R2&ndash;R10 — 11 in active register + R2 internal (incl. R6a/R6b/R6c/R6d/R6e + R8 R-relief + R9 step + R10 justice)</h3>
  <span class="label-xs">v4.0.2 baseline (five active: R3, R4, R6a, R6b, R7) &middot; v4.2 resilience family (six new: R6c, R6d, R6e, R8, R9, R10) &middot; total 11 modifiers in the active register &middot; R2 internal weight-shifter shown below for completeness (not in master equation)</span>
  </div>
  <p style="font-size:12px;color:var(--warm-grey);line-height:1.6;margin:8px 0 14px 0">
@@ -318,7 +318,7 @@ window.SSI_CANONICAL_LITERALS = {
  </tbody>
  </table>
  <p style="font-size:11px;color:var(--warm-grey);line-height:1.6;margin:14px 0 0 0">
- <strong>Re composite</strong> aggregates the v4.2 resilience family in a single bounded scalar (bounds [0.920, 1.787], see Master Equation section above). Per-modifier briefs are at <a href="../methodology/" style="color:var(--terracotta);text-decoration:none">/methodology/</a>.
+ <strong>Re composite</strong> aggregates the v4.2 resilience family in a single bounded scalar (bounds [0.920, 1.787], see Master Equation section above). Each modifier's domain, range and what it captures are in the <a href="#method-modifiers" style="color:var(--terracotta);text-decoration:none">Modifiers R2&ndash;R10 table</a> above.
  </p>
  </div>
 
@@ -424,6 +424,7 @@ window.SSI_CANONICAL_LITERALS = {
  <thead><tr><th>Source</th><th>Category</th><th>Freq.</th><th>Resolution</th><th style="text-align:right">Vars</th><th>Feeds</th></tr></thead>
  <tbody></tbody>
  </table>
+ <p data-eurostat-attribution="rd_e_gerdreg">Source: Eurostat, dataset <code>rd_e_gerdreg</code> (GERD by sector of performance and NUTS 2 region), unit PC_GDP, sectperf TOTAL, read 29 September 2026. The data have been modified by Ikenga: each substation carries its NUTS 2 parent region's figure, joined on the first four characters of its NUTS 3 code. Eurostat is not responsible for the modified data or for conclusions drawn from them.</p>
  </div>
 
  <!-- Validation -->
@@ -479,13 +480,14 @@ window.SSI_CANONICAL_LITERALS = {
  by scripts/build_pages.py. Per-page section logic lives in
  ../methodology-sections.js; central dispatch via CountryRenderer.init.
  ═══════════════════════════════════════════════════════════ -->
-<script src="../country-renderer.js?v=4ae41e0cc8"></script>
-<script src="../methodology-sections.js?v=8d98056b70"></script>
+<script src="../country-renderer.js?v=924d2fb0e6"></script>
+<script src="../methodology-sections.js?v=8a5e28ca48"></script>
 <script>
  document.addEventListener('DOMContentLoaded', function () {
  CountryRenderer.init('uk', 'methodology');
  });
 </script>
 <script>renderFooter();</script>
+<!-- task-497-per-modifier-claim -->
 </body>
 </html>

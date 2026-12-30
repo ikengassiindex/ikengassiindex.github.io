@@ -21,6 +21,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ssi_region_counts import config_counts  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
 NAV_JS = REPO / 'nav.js'
 COUNTRIES_JSON = REPO / 'intelligence' / 'countries.json'
@@ -151,6 +154,14 @@ def _read_admin_l1(slug):
     index reports at; len(regions) in the data is a by-product of the spatial
     join and carries a finer tier on several countries.
 
+    THE COUNT IS `count_admin_regions` SINCE 30 DECEMBER 2026 (JU, AF-001).
+    The config carries two readings, ruled 8 October 2026 (C2): `count` is the
+    rows of the regions table, the 'Unclassified' bucket included, and
+    `count_admin_regions` is the regions of the country. The footer says
+    'across N regions', which is the second. It read the first until then, so
+    a regeneration would have added one to every fleet that has a bucket. The
+    reading comes from the module that owns it, not from a copy here.
+
     label_plural is used verbatim when someone has deliberately set it. It is
     absent on all 39 today. label_en is NOT pluralised and NOT used: it holds
     a singular on 31 countries and a glossed phrase on eight — 'Departamento
@@ -163,7 +174,7 @@ def _read_admin_l1(slug):
     if not p.exists():
         return None, 'regions'
     l1 = (json.loads(p.read_text()).get('admin') or {}).get('l1') or {}
-    return l1.get('count'), (l1.get('label_plural') or 'regions')
+    return config_counts(REPO, slug)['admin'], (l1.get('label_plural') or 'regions')
 
 
 def render_auto_section(countries: list) -> str:
@@ -265,11 +276,9 @@ def main():
             # NAME WHAT DIFFERS - work-order row 32: a red step must carry its
             # own words, not only its name. Added 26 November 2026, when this
             # step had been red in CI since 9 November and its log could not
-            # say WHICH fleets: eleven of the lines are E313/E315's region
-            # count (+1 on each, whose reading is E117's ruling and still
-            # open), and one is chile's voltage tiers, stale since fde76595 -
-            # a different defect that the eleven had been hiding. Reports
-            # only; decides nothing and writes nothing.
+            # say WHICH fleets. In sync since 30 December 2026 (JU): a line
+            # printed here is a new difference, not a known one. Reports only;
+            # decides nothing and writes nothing.
             old_lines = NAV_JS.read_text().splitlines()
             new_lines = new_src.splitlines()
             if len(old_lines) == len(new_lines):

@@ -180,9 +180,22 @@
 
   function normalizeSubstation(s) {
     if (!s) return;
-    // R_base ↔ R_base_median
-    if (s.R_base == null && s.R_base_median != null) s.R_base = s.R_base_median;
-    if (s.R_base_median == null && s.R_base != null) s.R_base_median = s.R_base;
+    // NO R_base ALIAS. R_base is the equation's TERM; R_base_median is the
+    // field that holds it (engine.py:891 assigns compute_r_base to it and has
+    // never assigned a field called R_base). A field named R_base also exists,
+    // on 10,665 of 622,104 records, as a v4.0.2 remnant — and it DISAGREES with
+    // R_base_median on 10,627 of them, by a median of 0.0816 and up to 0.5379.
+    //
+    // The alias that stood here did two harmful things. Forward, it left the
+    // stale value in place on exactly those 10,665 (s.R_base being non-null, the
+    // copy was skipped) so any consumer of s.R_base got the remnant. Backward,
+    // it would have written the stale value INTO the field the closure check and
+    // modifier_pct read — dormant today, because none of the 33 records lacking
+    // R_base_median carries an R_base, but a loaded one.
+    //
+    // Nothing reads the field now. scripts/check_r_base_field_reads.py keeps it
+    // that way, and distinguishes the read from the term, which appears 1,047
+    // times in prose and formulas and is correct there.
     // modifier_pct: compute from modifier_impact / R_base_median
     if (s.modifier_pct == null && s.modifier_impact != null && s.R_base_median) {
       s.modifier_pct = (s.modifier_impact / s.R_base_median * 100).toFixed(1);

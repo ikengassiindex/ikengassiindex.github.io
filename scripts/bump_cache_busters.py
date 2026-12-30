@@ -139,7 +139,22 @@ def rewrite_html(html_path: Path, country: str, dry: bool, check: bool) -> tuple
     return len(changes), stale_list
 
 
+def generator_sources(country):
+    """What build_pages.py renders this country's pages from, where a stamp is typed.
+
+    Since 30 December 2026 (JU). FO-059: a page is written by its generator. A
+    page stamped here and not there is undone by the next render."""
+    t = REPO / 'templates'
+    return [t / 'configs' / f'{country}.yaml', t / 'partials' / 'intelligence' / f'{country}.html']
+
+
 def main():
+    # An option this script does not know is refused. Until 30 December 2026 it
+    # was ignored, so `--help` rewrote every page (JU).
+    unknown = [a for a in sys.argv[1:] if a.startswith('-') and a not in ('--check', '--dry-run')]
+    if unknown:
+        print(__doc__)
+        return 0 if unknown == ['--help'] else 2
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     dry = '--dry-run' in sys.argv
     check = '--check' in sys.argv
@@ -157,8 +172,8 @@ def main():
 
     for slug in slugs:
         n_changed_country = 0
-        for page in page_names:
-            html_path = REPO / slug / page
+        for html_path in [REPO / slug / page for page in page_names] + generator_sources(slug):
+            page = html_path.name if html_path.parent.name == slug else html_path.relative_to(REPO)
             if not html_path.exists():
                 continue
             n_changes, stale = rewrite_html(html_path, slug, dry, check)
@@ -172,6 +187,15 @@ def main():
             total_changes += n_changed_country
             if not check:
                 print(f"  {slug}: rewrote {n_changed_country} cache-busters")
+
+    # The shared template, once, and not when a few countries are named: runs
+    # over different countries may go side by side and must not write one file.
+    if not args:
+        n_changes, stale = rewrite_html(REPO / 'templates' / 'methodology.html.j2', '', dry, check)
+        total_changes += n_changes
+        total_stale += len(stale)
+        for basename, old_val, new_hash in stale:
+            print(f"  ✗ templates/methodology.html.j2  {basename}?v={old_val} → should be ?v={new_hash}")
 
     print('-' * 60)
     if check:

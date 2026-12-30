@@ -25,6 +25,7 @@ Schema versioning: each config carries schema_version: "1.0" (Q2 decision).
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -139,6 +140,44 @@ def make_env():
     return env
 
 
+def registry_count(slug):
+    """Rows in <slug>/ssi-metadata.js's DATA_SOURCES, or None if it has none.
+
+    ADDED 15 Dec 2026 under FO-062 phase 2 (GL). methodology.html states "N data
+    sources" twice; the count now FOLLOWS THE REGISTRY instead of being typed, so
+    a register row and the numeral it moves land together. Counted the way the
+    [QZM] and FS blocks count: one `{ id:` line per row between
+    `const DATA_SOURCES = [` and the closing `\n  ];`.
+    """
+    path = REPO_ROOT / slug / "ssi-metadata.js"
+    if not path.exists():
+        return None
+    s = path.read_text(encoding="utf-8", errors="replace")
+    i = s.find("const DATA_SOURCES = [")
+    if i < 0:
+        return None
+    j = s.find("\n  ];", i)
+    if j < 0:
+        return None
+    return len(re.findall(r"^\s*\{\s*id:", s[i:j + 5], re.M))
+
+
+def edition_label():
+    """rotation[active_edition_key].edition_label from intelligence/edition-config.json.
+
+    ADDED 17 Dec 2026 under FO-068 (GV). The same source intelligence-loader.js
+    reads for SSI_EDITION.label, so the static <title> and the runtime hooks state
+    one edition. Refuses (raises) if the label is absent or disagrees with
+    current_edition, rather than rendering a number nobody derived."""
+    cfg = json.loads((REPO_ROOT / "intelligence" / "edition-config.json")
+                     .read_text(encoding="utf-8"))
+    label = cfg["rotation"][cfg["active_edition_key"]]["edition_label"]
+    if label != "%03d" % int(cfg["current_edition"]):
+        raise ValueError("edition-config: rotation label %r != current_edition %r"
+                         % (label, cfg["current_edition"]))
+    return label
+
+
 def render_page(env, slug, page, config):
     """Render templates/{page}.html.j2 with slug + page + config context."""
     template_path = f"{page}.html.j2"
@@ -148,6 +187,11 @@ def render_page(env, slug, page, config):
         'page': page,
         **config,  # spread config so country_name, fleet_count, admin etc. are top-level
     }
+    # FO-062 phase 2 (GL): derived, never typed. A config may not supply it.
+    ctx['data_source_count'] = registry_count(slug)
+    # FO-068 (GV, 17 Dec 2026): the <title>'s edition number, derived the way
+    # intelligence-loader.js derives SSI_EDITION.label, never typed in a config.
+    ctx['edition_label'] = edition_label()
     return template.render(**ctx)
 
 
@@ -258,6 +302,30 @@ def main():
                         - html.count("data-canonical-content"))
                 if lost > 0:
                     regressions.append(f"{lost} data-canonical-content hook(s) dropped")
+                # TIGHTENED BY FT, 11 Dec 2026 (E753). Nothing above is relaxed.
+                # Once the 39 intelligence partials are re-extracted (FO-061,
+                # AF-043 phase 1) the two tests above stop firing on
+                # intelligence: its body renders byte-identical from <main>.
+                # Its HEAD does not - the shell lacks the W2.5
+                # SSI_CANONICAL_LITERALS block the committed pages carry on 39
+                # of 39, so without this test a --write would drop it silently
+                # on every fleet. The head classes are reserved to the flag
+                # officer (FO-060/FO-061).
+                if ("SSI_CANONICAL_LITERALS" in current
+                        and "SSI_CANONICAL_LITERALS" not in html):
+                    regressions.append("SSI_CANONICAL_LITERALS block dropped")
+                # ADDED 14 Dec 2026 under FO-063 (phase 2a). The template now
+                # renders the W2.5 block from the fleet's config, but the
+                # VALUES in it are still written onto the committed page by
+                # refresh_country_counts.py / ssi_refresh_canonical_figures.py.
+                # Until those writers are retargeted at the config, a --write
+                # must never replace the page's values with the config's
+                # snapshot: refuse unless the two blocks are identical.
+                _lit = re.compile(r"<!-- W2\.5 SSI_CANONICAL_LITERALS -->.*?</script>", re.S)
+                _c, _h = _lit.search(current), _lit.search(html)
+                if _c and _h and _c.group(0) != _h.group(0):
+                    regressions.append("SSI_CANONICAL_LITERALS values differ from the "
+                                       "committed page (bring the config to the page first)")
                 if regressions:
                     print(f"  ✗ {slug}/{page} REFUSED — rebuild would regress: "
                           + "; ".join(regressions))

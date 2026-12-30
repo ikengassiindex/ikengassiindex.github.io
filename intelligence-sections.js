@@ -662,15 +662,13 @@
     var highRiskLowDigital = fleet.filter(function (s) {
       return (s.classification === 'Critical' || s.classification === 'Extreme') && (s.modifiers && s.modifiers.R7_cyber < medianR7);
     }).length;
-    var monthYear = editionMonthYear();
     H.setHTML('b4-pulse',
-      '<strong>Inaugural edition — Baseline Snapshot (' + monthYear + ').</strong> ' +
-      'This edition establishes the baseline for the Cyber & Economic Exposure Monitor. Key reference points: ' +
+      '<strong>Baseline Snapshot — established in Edition\u00a0001 (April\u00a02026).</strong> ' +
+      'The baseline for the Cyber & Economic Exposure Monitor was set in Edition\u00a0001; deltas against it are not yet computed. Key reference points: ' +
       'fleet average R7 = ' + avgR7.toFixed(4) + ', median = ' + medianR7.toFixed(4) + '; ' +
       cyberCounts.HIGH + ' substations classified HIGH cyber-exposure; ' +
       blindSpots.length + ' blind-spot substations (High/Critical/Extreme risk + below-median R7); ' +
-      highRiskLowDigital + ' Critical-band substations with below-median digital readiness. ' +
-      'Future editions will track deltas against this baseline.');
+      highRiskLowDigital + ' Critical-band substations with below-median digital readiness.');
   });
 
   /* Helpers internal to Section B */
@@ -816,7 +814,13 @@
     if (l1 && l1.label_en) return l1.label_en.charAt(0).toUpperCase() + l1.label_en.slice(1);
     return 'Region';
   }
+  // 27 Nov 2026 (DI-083): this returned TODAY'S month and was used as the
+  // EDITION's month in three sections, so the page restated its own date every
+  // time it was opened. The edition's month is a published fact and comes from
+  // the edition. The clock is the fallback of last resort, not the source.
   function editionMonthYear() {
+    var ed = window.SSI_EDITION;
+    if (ed && ed.month) return ed.month;
     var now = new Date();
     var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     return monthNames[now.getMonth()] + ' ' + now.getFullYear();
@@ -1527,22 +1531,37 @@
      SECTION G — Looking Ahead (next edition + data refresh + spotlight)
      ══════════════════════════════════════════════════════════════════════ */
   CR.register('intelligence', 'looking-ahead', function (ctx) {
+    // ── ONE SOURCE OF TRUTH FOR "EDITION" — 27 November 2026 (DI-083) ──
+    // This block used to derive the NEXT edition from the reader's clock while
+    // the page took the edition it DISPLAYS from window.SSI_EDITION. On
+    // 27 November 2026 those two produced the same number as a future event:
+    // "Edition 008 - October 2026" beside "Edition 08 will be published on the
+    // second Thursday of January 2027". Both facts now come from the edition.
     var now = new Date();
-    var month = now.getMonth();
-    var year = now.getFullYear();
     var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-    var d = now.getDate();
-    var addMonths = d >= 21 ? 2 : 1;
-    var pubMonth0 = month + addMonths;
-    var nextYear = year + Math.floor(pubMonth0 / 12);
-    var nextMonth = ((pubMonth0 % 12) + 12) % 12;
+    var ed = window.SSI_EDITION || null;
+    var edNum = (ed && ed.number != null) ? parseInt(ed.number, 10) : NaN;
+    var edKey = (ed && ed.monthKey) ? String(ed.monthKey) : '';
+    var nextEdition = null, nextMonth = null, nextYear = null, nextSeed = null;
 
-    // Edition number from country config (or default)
-    var anchorOffset = (ctx.config && ctx.config.edition_anchor_month_offset != null) ? ctx.config.edition_anchor_month_offset : 5;
-    var nextEditionNum = (nextYear - 2026) * 12 + (nextMonth + 1) - anchorOffset;
-    var nextEdition = String(Math.max(2, nextEditionNum)).padStart(2, '0');
-    var nextSeed = nextYear * 100 + (nextMonth + 1);
+    if (!isNaN(edNum) && /^[0-9]{4}-[0-9]{2}$/.test(edKey)) {
+      var edYear  = parseInt(edKey.slice(0, 4), 10);
+      var edMonth = parseInt(edKey.slice(5, 7), 10) - 1;   // 0-based
+      var pub0    = edMonth + 1;                           // the edition after this one
+      nextYear  = edYear + Math.floor(pub0 / 12);
+      nextMonth = ((pub0 % 12) + 12) % 12;
+      var nextNum = edNum + 1;
+      // THE INVARIANT, and it is the point of this repair: a page may never
+      // announce an edition number that is not strictly greater than the one
+      // it is itself displaying. Where it cannot be established, the sentence
+      // is not rendered at all - silence is correct, a false date is not.
+      if (nextNum > edNum) {
+        var width = (ed.label && String(ed.label).length > 2) ? String(ed.label).length : 2;
+        nextEdition = String(nextNum).padStart(width, '0');
+        nextSeed = nextYear * 100 + (nextMonth + 1);
+      }
+    }
 
     // Deep-dive rotation (from country config; falls back to Slovenia-style 12-month placeholder set if missing)
     var deepDives = (ctx.config && ctx.config.deep_dive_rotation) || DEFAULT_DEEP_DIVES;
@@ -1552,7 +1571,7 @@
     var nextTheme = nextDive.theme || nextDive.title || ('Deep-Dive: ' + nextRegion);
     var nextDetail = nextDive.context_detail || nextDive.contextDetail || nextDive.context || '';
 
-    H.setHTML('g-next-edition',
+    if (nextEdition) H.setHTML('g-next-edition',
       '<span class="label-xs" style="color:var(--bronze);margin-bottom:8px;display:block">Next Month — Edition ' + nextEdition + '</span>' +
       '<h3 style="margin-top:0;font-size:15px">' + nextTheme + '</h3>' +
       '<p style="font-size:13px;color:var(--warm-grey);line-height:1.6;margin:8px 0">' +
@@ -1593,7 +1612,7 @@
         '<h3 style="margin-top:0;font-size:15px">' + spot.title + '</h3>' +
         '<p style="font-size:13px;color:var(--warm-grey);line-height:1.6;margin:8px 0">' + spot.body + '</p>');
 
-      H.setHTML('g-closing',
+      if (nextEdition) H.setHTML('g-closing',
         'Edition ' + nextEdition + ' will be published on the second Thursday of ' + monthNames[nextMonth] + ' ' + nextYear +
         '. Deep-dive region: <strong>' + nextRegion + '</strong>. ' +
         'To ensure you receive it, confirm your subscription segment (General / Institutional / Academic) by email to ssi_index@ikenga.eu.');

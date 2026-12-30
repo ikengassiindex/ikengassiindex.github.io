@@ -130,7 +130,10 @@
         case 'month':     el.textContent = ed.month; break;
         case 'version':   el.textContent = 'SSI v' + ed.version; break;
         case 'corridor':  el.textContent = ed.corridor; break;
-        case 'tagline':   el.textContent = 'Inaugural edition \u00b7 ' + ed.month + ' \u00b7 SSI v' + ed.version; break;
+        // 27 Nov 2026 (DI-083): the word 'Inaugural' was hard-coded into the
+        // writer, so every edition forever rendered as the first one. The hook
+        // was never the problem; what the hook wrote was. One source of truth.
+        case 'tagline':   el.textContent = 'Edition ' + ed.label + ' \u00b7 ' + ed.month + ' \u00b7 SSI v' + ed.version; break;
         case 'full-title': el.textContent = 'Edition ' + ed.label + ' \u2014 ' + ed.corridorSubtitle; break;
         case 'card-header': el.textContent = 'Ed. ' + ed.label + ' \u00b7 ' + ed.month; break;
         // Overview-page call to action. Sets text on the existing anchor rather

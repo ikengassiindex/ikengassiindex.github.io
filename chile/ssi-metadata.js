@@ -12,15 +12,15 @@ window.SSIMetadata = (function () {
 
   // ─── 34 Verified Data Sources ─────────────────────────────
   const DATA_SOURCES = [
-{ id:"CEN",    name:"CEN (Coordinador Eléctrico Nacional)", url:"cne.cl/coordinador", freq:"Daily", res:"Substation", vars:14, category:"Grid", feeds:"C1–C4, I2, S1–S2, transmission network topology, dispatch data" },
-    { id:"CNE",    name:"CNE (Comisión Nacional de Energía)", url:"energia.gob.cl", freq:"Monthly", res:"Regional", vars:12, category:"Grid", feeds:"C1–C4, V1–V2, I1, policy data, Energía Abierta portal", registration:true },
+{ id:"CEN",    name:"CEN (Coordinador Eléctrico Nacional)", url:"coordinador.cl", freq:"Daily", res:"Substation", vars:7, category:"Grid", feeds:"C1, C2, E1 (energy not supplied), I7, S1, S2 and V1, from its register of interruptions, transformer records, list of distributed generation and voltage-quality workbooks. The values used are held in the chile.csv files of data/c_metrics, e1_metrics, i7_metrics, s_metrics and v1_metrics." },
+    { id:"CNE",    name:"CNE (Comisión Nacional de Energía)", url:"cne.cl", freq:"As issued", res:"National system", vars:2, category:"Grid", feeds:"E1: the price of unserved energy, Res. Ex. N 112 of 3 March 2026. V1: the severe voltage limit, Res. Ex. N 210 of 2024. The values used are held in data/e1_metrics/chile.csv and data/v1_metrics/chile.csv. Also named in the data file as a source of the adaptive-capacity modifier (R8)." },
     { id:"SEC",    name:"SEC (Superintendencia de Electricidad y Combustibles)", url:"sec.cl", freq:"Quarterly", res:"Distribution Company", vars:10, category:"Grid", feeds:"C1–C4, safety compliance, technical standards, asset registration" },
     { id:"INE",    name:"INE (Instituto Nacional de Estadísticas)", url:"ine.cl", freq:"Annual", res:"Comuna", vars:9, category:"Socio-Econ", feeds:"E1–E3, Census 2017, population, income, unemployment, vulnerability indices" },
     { id:"CSN",    name:"CSN (Centro Sismológico Nacional)", url:"sismologia.cl", freq:"Continuous", res:"Grid 0.1°", vars:7, category:"Hazard", feeds:"I5 (seismic PGA), earthquake catalog, hazard maps (critical for Chile)" },
     { id:"SERNA",  name:"SERNAGEOMIN (Servicio Nacional de Geología y Minería)", url:"sernageomin.cl", freq:"Static", res:"Grid 0.1°", vars:6, category:"Hazard", feeds:"I5 variant (volcanic), geological mapping, tsunamis, landslide zones" },
     { id:"DMC",    name:"DMC (Dirección Meteorológica de Chile)", url:"meteochile.cl", freq:"Daily", res:"Station", vars:8, category:"Climate", feeds:"I3 (thermal stress), humidity, wind, precipitation, drought indices" },
     { id:"COPER",  name:"Copernicus ERA5 — Climate Reanalysis", url:"cds.climate.copernicus.eu", freq:"Monthly", res:"Grid 0.25°", vars:6, category:"Climate", feeds:"Thermal stress, humidity, wind, CMIP6 forward projections for Andes exposure" },
-    { id:"OSM",    name:"OpenStreetMap — Power Infrastructure", url:"openstreetmap.org", freq:"Continuous", res:"Node", vars:8, category:"Infrastructure", feeds:"I4 (graph degree), topology, 1,035 substations mapped, SIC/SING networks" },
+    { id:"OSM",    name:"OpenStreetMap — Power Infrastructure", url:"overpass-api.de", freq:"Continuous", res:"Node", vars:8, category:"Infrastructure", feeds:"I4 (graph degree), topology, 1,035 substations mapped, SIC/SING networks" },
     { id:"SHOA",   name:"SHOA (Servicio Hidrográfico y Oceanográfico)", url:"shoa.cl", freq:"Static", res:"Coastal Grid", vars:5, category:"Hazard", feeds:"I5 variant (tsunami hazard), coastal inundation risk maps (critical for central Chile)" },
     { id:"CONAF",  name:"CONAF (Corporación Nacional Forestal)", url:"conaf.cl", freq:"Seasonal", res:"Grid 1 km", vars:4, category:"Environment", feeds:"I3 variant (forest fire risk index), fire season exposure, dry season duration" },
     { id:"ACERA",  name:"ACERA (Asociación Chilena de Energías Renovables)", url:"acera.cl", freq:"Annual", res:"Regional", vars:5, category:"Transition", feeds:"S1 (RE capacity), T1–T2, renewable energy penetration, wind/solar assets" },
@@ -36,12 +36,12 @@ window.SSIMetadata = (function () {
     { id:"ENAP",   name:"ENAP (Empresa Nacional de Petróleo)", url:"enap.cl", freq:"Quarterly", res:"Refinery", vars:2, category:"Industrial", feeds:"S1 variant (thermal plant load), fuel supply chain coupling" },
     { id:"DGA",    name:"DGA (Dirección General de Aguas)", url:"dga.cl", freq:"Monthly", res:"River Basin", vars:5, category:"Environment", feeds:"I3 variant (hydroelectric potential), water availability, drought forecasts" },
     { id:"SISS",   name:"SISS (Superintendencia de Servicios Sanitarios)", url:"siss.gob.cl", freq:"Annual", res:"Utility Service", vars:3, category:"Socio-Econ", feeds:"E2 (population served), water-energy nexus, industrial supply vulnerability" },
-    { id:"SEREMI",  name:"SEREMI de Energía (Regional Secretariats)", url:"energia.gob.cl", freq:"Annual", res:"Region", vars:4, category:"Grid", feeds:"Regional policy, local asset data, regional transition targets" },
     { id:"PNUD",   name:"PNUD Chile — Human Development", url:"cl.undp.org", freq:"Annual", res:"Comuna", vars:4, category:"Socio-Econ", feeds:"E2–E3, human development index, poverty rates, energy poverty proxy" },
     { id:"SII",    name:"SII (Servicio de Impuestos Internos)", url:"sii.cl", freq:"Annual", res:"Business Zone", vars:3, category:"Economic", feeds:"E3 (business density), industry concentration, economic activity clusters" },
     { id:"MINSAL", name:"MINSAL (Ministerio de Salud)", url:"minsal.cl", freq:"Annual", res:"Health District", vars:3, category:"Socio-Econ", feeds:"Energy poverty health link, vulnerable population proximity, healthcare criticality" },
     { id:"CASEN",  name:"CASEN — Characterization of Socioeconomic Status", url:"ministeriodesarrollosocial.gob.cl", freq:"Biennial", res:"Comuna", vars:5, category:"Socio-Econ", feeds:"E2–E3, income vulnerability, employment precarity, energy poverty" },
-    { id:"GEOAPI", name:"Geospatial API — Combined Hazard", url:"ide.cl", freq:"Quarterly", res:"Grid 0.1°", vars:4, category:"Hazard", feeds:"Composite hazard index combining seismic, flood, wildfire, and tsunami risk" }
+    { id:"GEOAPI", name:"Geospatial API — Combined Hazard", url:"ide.cl", freq:"Quarterly", res:"Grid 0.1°", vars:4, category:"Hazard", feeds:"Composite hazard index combining seismic, flood, wildfire, and tsunami risk" },
+    { id:"OECD-REG", name:"OECD Regional Economy database (DSD_REG_ECO)", url:"sdmx.oecd.org", freq:"Annual", res:"TL2 region", vars:2, category:"Socio-Econ", feeds:"E2 regional value added per head (GVA/POP) and GDP per head (USD PPP)" }
   ];
 
   // ─── 7 Data Layers (101 variables across A / B.1 / B.2 / B.3 / C / D / E) ─────────
