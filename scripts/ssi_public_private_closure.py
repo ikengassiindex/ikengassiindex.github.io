@@ -4,6 +4,7 @@
     python3 scripts/ssi_public_private_closure.py                 # report
     python3 scripts/ssi_public_private_closure.py --verify <dir>  # gate a tree
     python3 scripts/ssi_public_private_closure.py --list-private
+    python3 scripts/ssi_public_private_closure.py --list-helpers <public checkout>
 
 WHY THIS EXISTS
 ---------------
@@ -116,6 +117,33 @@ def closure(files=None, verbose=False):
     return private, public, imp
 
 
+def helpers(public_root, private, public, imp):
+    """Public-side modules the site's own scripts import and the site does not hold.
+
+    The publishing run stages scripts/ with `git add -u`, which updates files the
+    site already has and never adds one. So a module split out of a published
+    script stayed behind, and from November 2026 the site's own validation
+    stopped at `import _ssi_region_counts`. This names those modules and no
+    others: a script nothing published imports is still not sent, and a private
+    one cannot be, because it is not in `public`.
+    """
+    held = set(subprocess.run(["git", "ls-files"], cwd=public_root, check=True,
+                              capture_output=True, text=True).stdout.split())
+    if not any(f in held for f in imp):
+        raise SystemExit("REFUSED: %s holds none of the estate's scripts" % public_root)
+    ours = set(public)
+    todo, need = [f for f in imp if f in held], set()
+    while todo:
+        f = todo.pop()
+        for m in imp[f]:
+            rel = m.replace(".", "/") + ".py"
+            for c in {rel, os.path.join(os.path.dirname(f), rel), "scripts/" + rel}:
+                if c in ours and c not in held and c not in need:
+                    need.add(c)
+                    todo.append(c)
+    return sorted(need)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", metavar="DIR",
@@ -123,7 +151,13 @@ def main():
     ap.add_argument("--build", action="store_true",
                     help="build the candidate tree here, verify it, remove it. Works on any machine.")
     ap.add_argument("--list-private", action="store_true")
+    ap.add_argument("--list-helpers", metavar="DIR",
+                    help="modules the published scripts in DIR import and DIR does not track")
     a = ap.parse_args()
+
+    if a.list_helpers:
+        print("".join(f + "\n" for f in helpers(a.list_helpers, *closure())), end="")
+        return 0
 
     private, public, imp = closure(verbose=not a.verify)
     names = module_spellings(private)

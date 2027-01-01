@@ -24,7 +24,6 @@ Schema versioning: each config carries schema_version: "1.0" (Q2 decision).
 """
 
 import argparse
-import json
 import re
 import subprocess
 import sys
@@ -162,22 +161,6 @@ def registry_count(slug):
     return len(re.findall(r"^\s*\{\s*id:", s[i:j + 5], re.M))
 
 
-def edition_label():
-    """rotation[active_edition_key].edition_label from intelligence/edition-config.json.
-
-    ADDED 17 Dec 2026 under FO-068 (GV). The same source intelligence-loader.js
-    reads for SSI_EDITION.label, so the static <title> and the runtime hooks state
-    one edition. Refuses (raises) if the label is absent or disagrees with
-    current_edition, rather than rendering a number nobody derived."""
-    cfg = json.loads((REPO_ROOT / "intelligence" / "edition-config.json")
-                     .read_text(encoding="utf-8"))
-    label = cfg["rotation"][cfg["active_edition_key"]]["edition_label"]
-    if label != "%03d" % int(cfg["current_edition"]):
-        raise ValueError("edition-config: rotation label %r != current_edition %r"
-                         % (label, cfg["current_edition"]))
-    return label
-
-
 def render_page(env, slug, page, config):
     """Render templates/{page}.html.j2 with slug + page + config context."""
     template_path = f"{page}.html.j2"
@@ -189,9 +172,9 @@ def render_page(env, slug, page, config):
     }
     # FO-062 phase 2 (GL): derived, never typed. A config may not supply it.
     ctx['data_source_count'] = registry_count(slug)
-    # FO-068 (GV, 17 Dec 2026): the <title>'s edition number, derived the way
-    # intelligence-loader.js derives SSI_EDITION.label, never typed in a config.
-    ctx['edition_label'] = edition_label()
+    # FO-091 (AF-153, 1 Jan 2027): no edition number is rendered into a page. The
+    # monthly refresh advances the live number and never this clone's, so one
+    # rendered here is wrong on the live site. The browser fills it at load.
     return template.render(**ctx)
 
 

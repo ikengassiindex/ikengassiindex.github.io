@@ -39,6 +39,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+# The scoring engine is on the private side, so only the estate holds it.
+IN_ESTATE = (REPO / 'scripts' / 'pipeline' / 'scoring' / 'engine.py').is_file()
 COUNTRIES_JSON = REPO / 'intelligence' / 'countries.json'
 
 # Map URL pattern → file path resolver (relative to repo root)
@@ -143,7 +145,13 @@ def generator_sources(country):
     """What build_pages.py renders this country's pages from, where a stamp is typed.
 
     Since 30 December 2026 (JU). FO-059: a page is written by its generator. A
-    page stamped here and not there is undone by the next render."""
+    page stamped here and not there is undone by the next render.
+
+    Judged in the estate only. The site keeps an old copy of templates/ that no
+    page is rendered from and no publish updates (PUBLISHED_SURFACES.json
+    excludes it), so its stamps are always behind and say nothing about a page."""
+    if not IN_ESTATE:
+        return []
     t = REPO / 'templates'
     return [t / 'configs' / f'{country}.yaml', t / 'partials' / 'intelligence' / f'{country}.html']
 
@@ -190,7 +198,9 @@ def main():
 
     # The shared template, once, and not when a few countries are named: runs
     # over different countries may go side by side and must not write one file.
-    if not args:
+    if not IN_ESTATE:
+        print("templates/ is not judged here: this is the site's copy, and no page is rendered from it")
+    elif not args:
         n_changes, stale = rewrite_html(REPO / 'templates' / 'methodology.html.j2', '', dry, check)
         total_changes += n_changes
         total_stale += len(stale)

@@ -85,6 +85,7 @@ COMPANION FIX:
 from __future__ import annotations
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -104,6 +105,34 @@ def load_country_slugs() -> list[str]:
     with open(countries_json) as f:
         meta = json.load(f)
     return meta.get("slugs", [])
+
+
+# ─── Split files a sparse checkout left out ─────────────────────────────────
+def fetch_left_out_shards(slugs, root=REPO_ROOT) -> int:
+    """Write out the split files this commit holds and a sparse checkout skipped.
+
+    The public repository's validation checks out */ssi-data.json and not the
+    split files it names, so eight countries could never be evaluated there and
+    the gate was red whatever the data said. Git marks such a file `S`
+    (skip-worktree); its content is the commit's own, so it is read from there.
+
+    Only that case. A file that is not in the commit, or that is in the checkout's
+    scope and gone, is left missing, and the reader refuses the country as before.
+    """
+    paths = ["%s/ssi-data-substations-*.json" % s for s in slugs]
+    out = subprocess.run(["git", "ls-files", "-t", "--", *paths], cwd=root,
+                         capture_output=True, text=True)
+    n = 0
+    for line in out.stdout.splitlines():
+        tag, _, rel = line.partition(" ")
+        if tag != "S" or (root / rel).exists():
+            continue
+        blob = subprocess.run(["git", "cat-file", "blob", ":" + rel], cwd=root,
+                              capture_output=True)
+        if blob.returncode == 0:
+            (root / rel).write_bytes(blob.stdout)
+            n += 1
+    return n
 
 
 # ─── Severity classification (mirrors the audit memo) ────────────────────────
@@ -254,6 +283,10 @@ def main():
     if not slugs:
         print("ERROR: no countries to check.", file=sys.stderr)
         sys.exit(2)
+
+    fetched = fetch_left_out_shards(slugs)
+    if fetched:
+        print(f"{fetched} split file(s) read from the commit: this checkout left them out.")
 
     violations, report = run_check(
         slugs,

@@ -98,9 +98,9 @@ MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024
 # HTTP 400 ErrorMessageSizeExceeded (April 2026 incident: 44.5 MB / 84 atts).
 # When the candidate attachment set (after base64 expansion) exceeds this
 # soft cap, we drop the PDFs and keep the HTML snapshots only. Rationale:
-# HTMLs are the canonical archive (live in the repo under archive/<YYYY-MM>/);
-# PDFs are convenience and remain available as workflow artifacts even when
-# dropped from the email. Cap is 28 MB to leave headroom for base64 + JSON
+# HTMLs are the canonical archive and travel in the email; PDFs are
+# convenience and are kept 30 days in the workflow artifact
+# ssi-archive-captures even when dropped from the email. Cap is 28 MB to leave headroom for base64 + JSON
 # envelope + the ~4/3 expansion factor over the raw bytes already counted.
 MAX_TOTAL_EMAIL_BYTES = 28 * 1024 * 1024
 
@@ -159,8 +159,8 @@ def send_email_graph(files, edition_label, edition_key):
     # KB §91.D — Drop-PDFs-if-too-large policy. Estimate raw bytes first
     # (base64 expands ~4/3). If the full set would breach the Graph soft
     # cap, drop PDFs and keep HTMLs only. HTMLs are the canonical archive;
-    # PDFs are still captured under archive/<YYYY-MM>/ and re-uploaded as a
-    # workflow artifact, so nothing is lost — only un-emailed.
+    # PDFs are still captured and uploaded as the workflow artifact
+    # ssi-archive-captures for 30 days — un-emailed, not lost.
     raw_total = sum(f.stat().st_size for f in files)
     b64_estimate = int(raw_total * 4 / 3)
     pdfs_dropped_for_size = False
@@ -171,7 +171,7 @@ def send_email_graph(files, edition_label, edition_key):
             f"  Email payload would be ~{b64_estimate/1024/1024:.1f} MB > "
             f"{MAX_TOTAL_EMAIL_BYTES/1024/1024:.0f} MB cap — dropping "
             f"{len(pdfs)} PDF(s), keeping {len(htmls)} HTML(s) only "
-            f"(PDFs remain in archive/ + workflow artifact)"
+            f"(PDFs are kept 30 days in the workflow artifact)"
         )
     else:
         candidate_files = list(files)
@@ -197,8 +197,8 @@ def send_email_graph(files, edition_label, edition_key):
     if pdfs_dropped_for_size:
         attached_summary = (
             f"Attached: {len(attachments)} HTML snapshot(s) "
-            f"— PDFs omitted (email size cap); PDFs remain in repo under "
-            f"archive/{edition_key}/ and in the workflow run artifact"
+            f"— PDFs omitted (email size cap); they are kept for 30 days in "
+            f"the workflow run artifact ssi-archive-captures"
         )
     else:
         attached_summary = (
@@ -263,6 +263,9 @@ def send_email_graph(files, edition_label, edition_key):
 
     result, attempts, err = retry_with_backoff(
         "graph-sendmail", _do_send_mail,
+        # 12 November 2026: three attempts in ten seconds met one 502 and two
+        # 504s and the month's mail was lost. Five attempts wait 225 s in all.
+        max_attempts=5, base_delay=15.0,
         retry_on=(RuntimeError, urllib.error.URLError, TimeoutError),
     )
     RUN_LOG["email"] = {
@@ -304,7 +307,7 @@ def preflight_rotation_check():
     loader already tolerates missing rotation, but surfacing it here makes
     the monthly workflow loud about silent drift.
     """
-    result = {"missing_rotation": [], "warnings": []}
+    result = {"missing_rotation": [], "warnings": [], "stale_edition": []}
     config_path = Path("intelligence/edition-config.json")
     if not config_path.exists():
         result["warnings"].append("edition-config.json not found — cannot preflight.")
@@ -319,6 +322,18 @@ def preflight_rotation_check():
     if not key:
         result["warnings"].append("No active_edition_key set (pre-launch).")
         return result
+
+    # The site should show last month's edition when it is archived, or this
+    # month's on a second run. Older means the last refresh never pushed: in
+    # December 2026 the site still showed October, so November was never an
+    # edition and has no archive.
+    now = datetime.utcnow()
+    last_month = f"{now.year - (now.month == 1)}-{(now.month - 2) % 12 + 1:02d}"
+    if key < last_month:
+        result["stale_edition"].append(
+            f"the site shows edition {key}, not {last_month}: the last refresh did not "
+            f"publish, and {last_month} has no archive")
+        print(f"  PRE-FLIGHT WARNING: {result['stale_edition'][0]}")
 
     rotation = (config.get("rotation") or {}).get(key) or {}
     rotation_countries = rotation.get("countries") or {}
@@ -504,8 +519,8 @@ def main():
         print(f"\nStep 2: Emailing {len(files)} files to ssi_index@ikenga.eu via Graph API...")
         send_email_graph(files, edition_label, edition_key)
 
-        # Files in archive/ will be committed by the workflow
-        print(f"\nStep 3: Archive files ready in {month_dir}/ for git commit")
+        # archive/ is not committed: the workflow keeps it as an artifact.
+        print(f"\nStep 3: {len(files)} files in {month_dir}/ for the workflow artifact")
         print("=== Archive complete ===")
     except Exception as e:
         print(f"FATAL: {e}")
